@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {swipeDirection,viewportState} from '../js/interactions.js';
+test('swipes reject vertical, diagonal, slow and short intent and map horizontal directions',()=>{const s={x:100,y:100,time:0};for(const e of [{x:130,y:100,time:100},{x:200,y:200,time:100},{x:200,y:102,time:1000},{x:150,y:110,time:100}])assert.equal(swipeDirection(s,e),0);assert.equal(swipeDirection(s,{x:20,y:102,time:200}),1);assert.equal(swipeDirection(s,{x:200,y:102,time:200}),-1);});
+test('keyboard state distinguishes focused viewport reduction, normal resize and zoom',()=>{const base={height:500,innerHeight:844,baselineHeight:844,focused:true};assert.equal(viewportState(base).keyboard,true);assert.equal(viewportState({...base,focused:false}).keyboard,false);assert.equal(viewportState({...base,scale:2}).keyboard,false);assert.equal(viewportState({...base,height:800}).keyboard,false);assert.deepEqual(viewportState({...base,offsetTop:10}).top,10);});

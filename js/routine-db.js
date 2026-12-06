@@ -3,6 +3,7 @@ import { validateWorkout,validateDraft,contentKey } from './domain.js';
 import { validateTemplate,validateSession,copy,newId } from './model.js';
 import { validateProfile } from './schema3.js';
 import { pauseWorkout,resumeWorkout,finishWorkout,upgradeSession } from './automatic.js';
+import * as RestOnly from './workout.js';
 import { StaleDocumentError,documentContent } from './training-db.js';
 const request=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
 const storeFor=kind=>kind==='template'?'templates':kind==='profile'?'profiles':'workoutDrafts';
@@ -26,21 +27,22 @@ export class RoutineRepository extends Repository {
  saveActive(value,options={}){return this.saveDocument(value,options);}
  saveProfile(value,options={}){return this.saveDocument(value,options);}
  switchWorkout(previous,next,now=Date.now()){
+  const engine=next.version===4?RestOnly:{pauseWorkout,resumeWorkout,upgradeSession};
   return transaction(this.db,['workoutDrafts','ops'],'readwrite',async s=>{
-   if(previous&&previous.id!==next.id){const old=await request(s.workoutDrafts.get(this.docKey('session',previous.id)));this.checkVersion(previous,old);await this.writeDocument(s,pauseWorkout(upgradeSession(previous,now),now),old);}
-   const old=await request(s.workoutDrafts.get(this.docKey('session',next.id)));this.checkVersion(next,old);return this.writeDocument(s,resumeWorkout(upgradeSession(next,now),now),old);
+   if(previous&&previous.id!==next.id){const old=await request(s.workoutDrafts.get(this.docKey('session',previous.id)));this.checkVersion(previous,old);await this.writeDocument(s,engine.pauseWorkout(engine.upgradeSession(previous,now),now),old);}
+   const old=await request(s.workoutDrafts.get(this.docKey('session',next.id)));this.checkVersion(next,old);return this.writeDocument(s,engine.resumeWorkout(engine.upgradeSession(next,now),now),old);
   });
  }
  deleteTemplate(id){return transaction(this.db,['templates','ops'],'readwrite',async s=>{const old=await request(s.templates.get(this.docKey('template',id)));if(old)return this.writeDocument(s,{...old,deleted:true},old);});}
- discardActive(id){return transaction(this.db,['workoutDrafts','ops'],'readwrite',async s=>{const old=await request(s.workoutDrafts.get(this.docKey('session',id)));if(old&&!old.deleted){const value=upgradeSession(old);pauseWorkout(value);return this.writeDocument(s,{...value,deleted:true,prompt:null},old);}});}
+ discardActive(id){return transaction(this.db,['workoutDrafts','ops'],'readwrite',async s=>{const old=await request(s.workoutDrafts.get(this.docKey('session',id)));if(old&&!old.deleted){const engine=old.version===4?RestOnly:{upgradeSession,pauseWorkout},value=engine.upgradeSession(old);engine.pauseWorkout(value);return this.writeDocument(s,{...value,deleted:true,prompt:null},old);}});}
  async saveFinalRecord(stores,record,{editing=false,clearDraft=true,baseRevision,baseLocalVersion}={}){
   const old=await request(stores.workouts.get(this.key(record.id)));
   if(editing&&baseRevision!==undefined&&(!old||old.revision!==baseRevision||(old.localVersion||null)!==(baseLocalVersion||null)))throw new StaleEditError(old||null);
   const saved=await this.queue(stores,record,old);if(clearDraft)stores.drafts.delete(this.owner);return saved;
  }
  async finish(value,history=[],now=Date.now()){
-  const workout=finishWorkout(value,history,now);
-  return transaction(this.db,['workouts','workoutDrafts','ops','drafts'],'readwrite',async s=>{const old=await request(s.workoutDrafts.get(this.docKey('session',value.id)));if(!old||old.deleted)throw new Error('Workout already saved.');this.checkVersion(value,old);const saved=await this.saveFinalRecord(s,workout);const closed=pauseWorkout(copy(value),now);await this.writeDocument(s,{...closed,deleted:true,prompt:null,rest:null,finishedWorkoutId:saved.id},old);return saved;});
+  const engine=value.version===4?RestOnly:{finishWorkout,pauseWorkout},workout=engine.finishWorkout(value,history,now);
+  return transaction(this.db,['workouts','workoutDrafts','ops','drafts'],'readwrite',async s=>{const old=await request(s.workoutDrafts.get(this.docKey('session',value.id)));if(!old||old.deleted)throw new Error('Workout already saved.');this.checkVersion(value,old);const saved=await this.saveFinalRecord(s,workout);const closed=engine.pauseWorkout(copy(value),now);await this.writeDocument(s,{...closed,deleted:true,prompt:null,rest:null,finishedWorkoutId:saved.id},old);return saved;});
  }
  acknowledge(op,server){
   if(!op.entity)return super.acknowledge(op,server);const name=storeFor(op.entity),key=this.docKey(op.entity,op.workoutId);
@@ -50,6 +52,7 @@ export class RoutineRepository extends Repository {
   if(!op.entity)return super.markConflict(op,server);const name=storeFor(op.entity);
   return transaction(this.db,[name,'ops'],'readwrite',async s=>{const pending=await request(s.ops.get(op.key));if(!pending)return;pending.conflict={server:server?copy(server):null,detectedAt:new Date().toISOString()};s.ops.put(pending);const local=await request(s[name].get(this.docKey(op.entity,op.workoutId)));if(local)s[name].put({...local,sync:'conflict'});});
  }
+ markFailure(op,error){return transaction(this.db,['ops'],'readwrite',async s=>{const pending=await request(s.ops.get(op.key));if(pending?.id===op.id){pending.failure={status:error.status||null,code:error.code||null,message:error.message,detectedAt:new Date().toISOString()};s.ops.put(pending);}});}
  mergeRemote(values){
   return transaction(this.db,['workouts','templates','workoutDrafts','profiles','ops'],'readwrite',async s=>{
    for(const value of values){const kind=value.entity,name=kind?storeFor(kind):'workouts',remote=kind?checked(value):validateWorkout(value),key=kind?this.docKey(kind,remote.id):this.key(remote.id),pending=await request(s.ops.get(key)),local=await request(s[name].get(key));
