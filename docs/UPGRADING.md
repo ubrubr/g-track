@@ -1,46 +1,30 @@
-# Releasing the final routine workflow
+# Releasing the correction workflow
 
-## Release state
+The existing main-only GitHub Actions workflow publishes [G-Track](https://ubrubr.github.io/g-track/). Retain this repository, account, Pages source and Supabase project. Do not initialize a new site or reset storage.
 
-The final client release is tracked in [PR #4](https://github.com/ubrubr/g-track/pull/4), based on `main` commit `d51b3e8`. The existing GitHub Actions workflow publishes reviewed main to `https://ubrubr.github.io/g-track/`.
+## Installed schema
 
-On 16 November 2026 the automatic-review credit failure was resolved, the established connector was retried, and both additive migrations were installed. Hosted history is initial `form_atomic_workouts` (`20261113201213`), `gtrack_v2_training` (`20261116173257`) and `automatic_routine_workouts` (`20261116174423`). The hosted timestamps differ from source filenames because the connector records application time; match these migrations by name/content before any CLI push. API version is 3.
+The configured project has the original `form_atomic_workouts`, `gtrack_v2_training`, `automatic_routine_workouts` and the 6 December `rest_only_workouts_and_sync_dependencies` migration. It also hosts an unrelated application; do not modify that application's tables or functions.
 
-A private app-data/schema export and fingerprints were captured before migration under ignored `backups/`. Existing workouts, receipts, Auth users and identities matched after upgrade. Hosted RPC/owner tests passed inside a rolled-back transaction, leaving no synthetic records. Protected REST endpoints deny anonymous access, and signup remains disabled. [Verification details](../VERIFICATION.md).
+Source and hosted migration timestamps differ because the connector records application time. Match migrations by name/content before CLI deployment. Do not blindly push the directory or rerun the initial schema.
 
-## Preview and staging
+`20261206192248_rest_only_workouts_and_sync_dependencies.sql` is additive and transactional: API4, stopped current exercise clocks, nullable unknown weights, immutable routine snapshots, archived replacement segments, comparison positions and optional-reference correction. It keeps v1/v2/v3 validation, owner-read RLS, private owner-checked RPC transactions, public invoker entry points, optimistic revisions and operation receipts. It does not rewrite user data.
 
-Serve the source and open `/tests/preview.html`. Its signed-out synthetic fixtures use localhost-only `gtrack-qa-*` databases. Production ignores the database override and excludes fixtures. PR Actions provide a `g-track-preview` artifact; extract and serve it over HTTP.
+Before application, a private app-data/receipt backup and fingerprints were captured under ignored backups/. After application, workouts, training documents, receipts and Auth metadata fingerprints matched; all stored app rows validate and API4 responds. See [verification](../VERIFICATION.md).
 
-For hosted acceptance, use a separate staging Supabase project with the full migration chain, a privately created owner account and signup disabled. Enter only its URL/publishable key in Profile → Connection. Test two independent contexts/devices: sign-in, routine/profile edits, multiple drafts and same-date workouts, pending Borg reload, pause/resume, offline changes, foreground sync, Auth refresh, historical correction and both conflict choices. Keep credentials/private backups outside Git.
+## Checks and deployment
 
-## Schema changes
+1. Read AGENTS and the four design sources. Generate tokens if needed with `node scripts/tokens.mjs`.
+2. Install pinned development dependencies; run source checks, full Node/SQL tests, browser regressions/current workflows and responsive/keyboard review. Build excludes tests, SQL, development packages and private exports.
+3. For any future schema change, inspect hosted migrations/schema/logs, back up app records, test the actual SQL chain with legacy fixtures and two owner claims, run advisors, and apply only the missing reviewed migration. Never weaken ownership to repair ordering failures.
+4. Publish reviewed changes to main through the existing workflow. Preserve path `./` for repository Pages. The service worker uses a content-hashed cache and preloads every runtime module/token/movement SVG.
+5. Close/reopen old app tabs or the PWA after deployment so the waiting worker can activate. No cache/data clear is needed. Existing offline operations stay pending until confirmed; older clients can read compatible rows but cannot downgrade new records.
+6. Sign in privately in Profile. Trace a reversible real change from local storage/queue through authenticated PostgREST and database confirmation to another independent session. Verify updates, offline reconnection, receipt retry, conflicts and tombstones. Keep synthetic acceptance data clearly separate and recoverable; never modify real historical results merely to test.
 
-| Migration | Change | Preservation |
-|---|---|---|
-| `20261115171330_gtrack_v2_training.sql` | Versioned workout details, routine/session documents and receipts; owner-checked private writes/public invoker wrappers | Initial rows, revisions, timestamps and receipts retained |
-| `20261116145425_automatic_routine_workouts.sql` | API 3, profile documents, multiple drafts/workouts per date, automatic exercise clocks, pending Borg selection and plan/actual validators | Old validators retained; existing exercise JSON is not rewritten |
+## Recovery and compatibility
 
-Internal cloud kind `template` stays for compatibility; all product UI calls it **Routine**. Profiles bind to the Auth user ID. Related routines, profile ordering and baseline-workout references must share ownership. Validators reject malformed clocks, duplicated IDs and invalid ratings. Older clients cannot downgrade version 3 records.
+IndexedDB remains `form-fitness-v1`, structure version3. Document version4 does not rebuild stores. Resuming old drafts freezes exercise clocks and retains previously recorded timing. JSON1–4 imports and CSV preserve missing values, old timing, snapshots and identity; no Auth tokens are exported. Deliberate device/account import stays in Profile.
 
-Workouts, documents and receipts keep owner-read RLS. Direct app writes and anonymous write RPC access are revoked. Private functions check `auth.uid()` with an empty search path. Keep the private schema outside exposed Data API schemas. Retain tombstones and receipts while an offline device may return.
+Failed uploads retain operations. Their concise error remains in Profile. Expired authentication opens reauthentication without changing the owner namespace or dropping work. Conflict choices remain explicit. Receipt UUIDs and tombstones must be kept while offline devices can return.
 
-## Production sequence
-
-1. Inspect current hosted migration history/schema before acting. The migrations above are already installed on the configured production project.
-2. Export JSON from every device with possible unsynchronized work, retain old backups and obtain a private database snapshot/export. Record existing workout IDs, revisions, timestamps, counts and content fingerprints.
-3. Run regression and transactional RPC/owner smoke tests; use a separate staging project where available for private owner/two-device acceptance. Close old production tabs/PWAs before cutover; earlier clients cannot display new records correctly.
-4. Apply only missing reviewed migrations in order. Original `202611130001_form.sql` corresponds to the installed initial schema with a different hosted history timestamp. **Do not rerun it**, reset the database or blindly push the directory. For the established CLI workflow, inspect `supabase migration list` and `supabase db push --dry-run` and resolve that mapping first. Both additive files are transactional.
-5. Verify authenticated `gtrack_api_version()` returns **3**, constraints/validators/owner privileges hold, and pre-existing workout values/revisions/timestamps match the baseline. Preserve Auth users and signup settings.
-6. Merge the final reviewed PR into `main`. Existing Actions checks/builds 41 assets and deploys only main; Pages source remains **GitHub Actions**.
-7. Open Pages online and close/reopen the PWA to activate the waiting worker. Sign in and inspect existing history. Check a routine, rated set, pause/resume, offline reload, finish, second same-date workout, correction and second-device sync. Status/recovery stays in Profile.
-
-New installations apply initial schema then both additive migrations once, create the owner privately and disable signup. Only URL/publishable key go into frontend configuration.
-
-## Recovery
-
-IndexedDB 3 keeps the original database/stores and pending operation UUIDs/Auth metadata, copies the single active session and adds profiles/multiple drafts. Legacy drafts are archived before resuming. Missing historic plans/exercise time remain unknown; preserved legacy per-set time is exported.
-
-Version 3 JSON supports multiple same-date workouts/drafts; earlier clients cannot restore all its content. Preserve old backups and export a new backup after upgrade.
-
-After version 3 writes, retain the additive schema/backups and fix forward with a compatible client. Do not drop new tables/stores or purge receipts as a quick rollback. Snapshot restoration requires an explicit recovery plan accounting for later writes.
+After v4 writes, fix forward with the compatible schema/client. Do not drop validators/tables/stores, clear pending queues or restore a stale database snapshot over later records.

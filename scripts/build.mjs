@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url)), dist = path.join(root, 'dist');
-const files = ['index.html','styles.css','config.js','manifest.webmanifest','service-worker.js', ...(await readdir(path.join(root,'js'))).filter(f => f.endsWith('.js')).map(f => `js/${f}`), ...(await readdir(path.join(root,'icons'))).filter(f => /\.(png|svg)$/.test(f)).map(f => `icons/${f}`)];
+const files = ['index.html','design-tokens.css','styles.css','config.js','manifest.webmanifest','service-worker.js', ...(await readdir(path.join(root,'js'))).filter(f => f.endsWith('.js')).map(f => `js/${f}`), ...(await readdir(path.join(root,'icons'))).filter(f => /\.(png|svg)$/.test(f)).map(f => `icons/${f}`)];
 const hash = createHash('sha256');
 for (const name of files) hash.update(await readFile(path.join(root,name)));
 const version = hash.digest('hex').slice(0,16);

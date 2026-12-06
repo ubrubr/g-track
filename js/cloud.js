@@ -123,14 +123,13 @@ export class Cloud {
       await setMeta(this.auth.db, `session:${this.auth.config.url}`, this.auth.session);
       throw new AuthError('Sign in again to sync. Your pending changes are preserved.');
     }
-    if (response.status === 403) throw new Error('Cloud access was denied. Check the database migration and owner access policies.');
     const data = await response.json().catch(() => null);
     if (!response.ok) { const error=new Error(data?.message || `Cloud request failed (${response.status}). Your changes remain on this device.`);error.status=response.status;error.code=data?.code;throw error; }
     return data;
   }
   async ensureSchema(){
     if(!this.upgradeNeeded&&this.schemaCheckedAt>Date.now()-60000)return;
-    try{const version=await this.request('rpc/gtrack_api_version',{method:'POST',body:'{}'});this.schemaVersion=version;if(version!==3)throw new SchemaUpgradeRequired();this.upgradeNeeded=false;this.schemaCheckedAt=Date.now();}
+    try{const version=await this.request('rpc/gtrack_api_version',{method:'POST',body:'{}'});this.schemaVersion=version;if(version!==4)throw new SchemaUpgradeRequired();this.upgradeNeeded=false;this.schemaCheckedAt=Date.now();}
     catch(error){if(error instanceof SchemaUpgradeRequired||error.status===404||error.code==='PGRST202'){this.upgradeNeeded=true;throw new SchemaUpgradeRequired();}throw error;}
   }
   async push(op) {

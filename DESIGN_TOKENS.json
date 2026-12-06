@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "color": {
+    "background": "#000000", "surface": "#262626", "surfaceActive": "#424242", "input": "#333333",
+    "text": "#ffffff", "textSecondary": "#b7b7b7", "primary": "#00ffff", "border": "#a0a0a0",
+    "divider": "#454545", "error": "#f2b8b5", "disabledText": "#8a8a8a", "hover": "#363636",
+    "borgLight": "#8ac8ed", "borgEasy": "#87c695", "borgHard": "#efa45d", "borgMaximal": "#e77f79", "onBorg": "#172023"
+  },
+  "font": { "family": "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "regular": "400", "medium": "500", "strong": "650" },
+  "text": { "page": "1.375rem", "section": "1.125rem", "exercise": "1.25rem", "body": "1rem", "label": "0.875rem", "metadata": "0.75rem", "number": "1.25rem", "largeNumber": "1.5rem", "rating": "2.75rem", "lineHeight": "1.45" },
+  "space": { "1": "0.25rem", "2": "0.5rem", "3": "0.75rem", "4": "1rem", "6": "1.5rem", "8": "2rem" },
+  "size": { "touch": "3rem", "content": "42.5rem", "sheet": "33.125rem", "nav": "4.5rem", "icon": "1.5rem", "movement": "2.25rem" },
+  "radius": { "control": "0.8125rem", "panel": "1.5rem", "currentSet": "0.9375rem", "sheet": "1.5rem", "navigation": "1.5rem" },
+  "motion": { "press": "130ms", "sheet": "160ms" },
+  "breakpoint": { "narrow": 360, "wide": 800, "shortHeight": 740 }
+}

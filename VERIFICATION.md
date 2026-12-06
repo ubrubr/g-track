@@ -1,53 +1,46 @@
-# Final workflow verification
+# Rest-only correction release
 
-Executed 16 November 2026. Local fixtures are synthetic and isolated. Both production migrations were subsequently applied after private backup and fingerprint capture. No owner credentials were entered. This supersedes the previous design's verification.
+Executed 6 December 2026 in the existing HTML/CSS/JavaScript app. This supersedes the November automatic-timing workflow. No account or personal records were reset.
 
-## Executed checks
+## Root causes
 
-- **123/123 Node tests passed**, Node 24.22.1: retained 78 regressions, 33 automatic-workflow/repository tests, 10 new SQL tests and 2 additional HTTP compatibility cases.
-- **20/20 native browser regressions passed**, including real IndexedDB transactions and retry/conflict/import fault cases.
-- **15/15 final native UI groups passed**. Responsive checks cover 25 combinations: Routines, Active, RPE, History and Profile at 320, 375, 390, 430 and 1280 px; height 700 at 320 px and 844 otherwise.
-- `node scripts/check.mjs` passed: syntax, relative paths, manifest/icons and offline asset coverage.
-- `node scripts/build.mjs` passed: 41 app assets/content-hashed cache, excluding fixtures, SQL, dependencies and private backups.
+**Progression:** the released calculation subtracted the entire previous exercise volume from a partially completed current exercise. The error was reproduced with the current calculation code and real stored rows in an ignored private diagnostic. The new engine matches completed set positions during training, then compares full completed totals at finish. Stable identity, variation, repetition convention and completion timestamps determine the baseline; deleted rows, drafts and the current workout are excluded. The synthetic 3,200 → 3,300 kg example gives +100 planned, +25 after one set, +100 after four. Unknown loads/baselines and unmatched added positions remain missing, not fabricated zeroes. Bodyweight uses repetitions where volume is uninformative.
 
-## Functional coverage
+**Synchronization:** hosted Auth and API-version requests succeeded, but 39 recent document writes returned HTTP 403 / SQLSTATE 42501 at the finished-workout ownership guard. The grants and owner policies were correct. Finishing queued history before its draft closure; editing that history offline replaced its queue timestamp, allowing the older closure to run first. It referenced a workout that had not reached the server, and the FIFO failure blocked the remainder. Dependency ordering now uploads the workout first, retains failed operations and allows independent operations/downloads to proceed. The backend still enforces the real owner reference and now tests non-null optional finished references. A dedicated two-cache regression reproduces finish → offline history edit → closure → second-cache download without duplication or resurrection.
 
-| Area | Executed evidence |
-|---|---|
-| Routines | Native create, rename, duplicate, arrange/delete, library/custom IDs and different set targets; immutable snapshots |
-| Active design | Supplied SVGs, black background, one exercise, current working load, exactly three panels and four nav items; no fake phone chrome |
-| Timing | Automatic first/next activation; final checkbox/navigation/finish stop; rests included; Back pauses; resume excludes pause; sheets/History/Profile/reload retain timing |
-| Completion/RPE | Actuals saved before RPE; every value 6–20, null Skip, no initial choice, selection survives reload, duplicate events idempotent, recorded RPE edit leaves rest unchanged |
-| Changes | Actual edits, uncheck, add/remove sets, rest edit/reset/skip, exercise selection, multiple resumable routine drafts |
-| Finish | Direct save/return without dialog/toast/recap; original targets, actuals/unfinished flags retained, zero-completion workout valid |
-| Progression | Latest matching ID/variation/convention completed volume, planned/current deltas, per-leg factor, missing/zero distinction, separate deliberate routine update |
-| History | Weight/reps/volume charts, clickable exact set details, Borg/exercise time, corrections without live clocks/rest/RPE |
-| Profile | Preferences persist; repetitions-only edits in lb retain exact kg; owner namespaces and JSON/import/CSV |
-| Compatibility | Real v1/v2 IndexedDB upgrades preserve history/drafts/settings/Auth/pending IDs; old single session copied; missing plans/time stay unknown |
-| Synchronization | Offline queue/reopen, lost acknowledgement UUID retry without duplicates, in-flight rebasing, stale rejection and explicit conflict resolution |
+Private exports, actual-user diagnostics and screenshots stay under ignored backups/ and test-results/. Public evidence uses synthetic data only.
 
-## Database and HTTP
+## Implementation
 
-PGlite executes all three actual migrations in isolated PostgreSQL. It verifies unchanged legacy rows/revisions/timestamps, prior security regressions, v3 profile/routine/session/workout round trips, decimal weights, multiple same-date history/drafts, automatic clocks, pending Borg, validation rollback, receipts/CAS, downgrade rejection, owner RLS/private-invoker privileges, no anonymous/direct writes and cross-owner related-record rejection.
+- Separate routine list, read-only details and editor; explicit Start/Resume workout; immutable start snapshot.
+- Rest/RPE-only current engine. Legacy validators, stored timing and versioned backups remain compatible.
+- Search-first replacement with movement SVGs, selected check, custom choices and history → routine → library suggestions. Completed original segments retain identity and are hidden from active navigation.
+- Previous/Next and guarded horizontal swipe use the same bounded transition. Rest follows one persisted deadline across navigation.
+- Nullable unknown external loads; independent per-set suggestions, no copied Borg or automatic load increase.
+- History uses a 24 px header gap and no header border. Historical timing is read-only. Corrections do not enter a live training workflow.
+- Shared semantic tokens and reusable components; practical 48 px targets, selected/completed semantic states, keyboard-aware sheets, visible focus, safe areas and reduced motion.
+- Profile contains sign-in/reauthentication and concise synchronization/recovery information. Active training has no technical banners, confirmations or success toasts.
 
-Cloud tests inspect v2/v3 HTTP serialization including profile preference, pending Borg selection, completion flags/clocks and details; cache metadata is excluded. Backend 1/2 remains readable but cannot receive new writes. Mocked Auth expiry/refresh failures preserve queued work. These local tests do not constitute hosted PostgREST/Auth acceptance.
+## Checks actually executed
 
-## Visual and offline evidence
+- 158/158 Node model, native-IDB adapter, repository, backup, HTTP, sync, semantic-contrast and PostgreSQL/WASM checks passed on Node 24.22.3 after the final changes. Source checks passed and the production build includes 53 runtime assets; cache hash `0cd45da4cf868eb1`.
+- 20/20 retained native browser storage/sync regressions passed, including offline queue persistence, receipt retry, in-flight edit rebasing, tombstones, owner cache isolation and explicit conflicts.
+- 20/20 current browser workflow groups passed, including the final narrow weight-field regression. They cover routine CRUD/details, snapshot independence, Done/Borg/reload/rest, replacement suggestions/identity, unknown loads, bounded navigation/swipe guards, historical correction, units and keyboard resizing.
+- Rendered screens reviewed at 320×700, 375×812, 390×844, 844×390 and 1280×900. Current active controls had no horizontal overflow or enabled targets below 48 px in the geometry audit. Narrow content scrolls clear of the fixed navigation.
+- History selector starts 24 px below the header; the header border is 0 px. Search remained at y=92–141 in a 375×420 reduced viewport, with its action at y=238–286. Values/cursor survived resize/rotation in the browser fixture. At 320×380 the actual-weight input is 136 px wide and Save is y=312–360; fields stack to keep values legible.
+- Production subdirectory build tested with its local HTTP server stopped: the installed worker reloaded the app, set completion/Borg Skip and Finish worked, and History survived another offline reload. Synthetic device-only data; no live account write.
+- Before screenshot uses the previous main release with synthetic fixtures; after screenshots use current source and synthetic fixtures. Screenshots are local ignored review artifacts, not personal cloud data or production seeds.
+- Actual four-migration SQL chain tested with preserved v1/v3 JSON, revisions, timestamps and receipts; v4 nullable loads/snapshot/replacement, stopped-clock rejection, validation rollback, retry/CAS/tombstone behavior, cross-owner reads/writes/baselines/closures and invoker/private privilege restrictions.
+- Hosted API is now **4**. All existing stored workouts/documents validate. Before/after fingerprints for workouts, training documents, both receipt tables and Auth identity/update metadata match exactly. Owner RLS remains enabled. The migration only changes G-Track functions/constraints; unrelated shared-project applications are outside its scope.
 
-The supplied `mobile UI.pdf` was rendered and inspected: approved active layout on page 1, remaining pages blank. Twelve supplied SVGs are reused unchanged. CSS safe areas replace the reference's fake device/status chrome. [Working screenshots](docs/PREVIEW.md) contain no personal production history.
+## Design study and permanent references
 
-The built `/g-track/` shell is loaded/cached, then its HTTP server is stopped. It reloads through the service worker, records a rated set, finishes directly and reloads persisted History with server still stopped. [Offline evidence](docs/final-previews/09-offline.jpg). This tests shell/storage, not offline hosted login.
+[DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) records the actual reviewed Material 3 layout/states/tokens, Android mobile UI/accessibility, Expressive research, Now in Android public Figma preview, all 55 PDF pages/contact sheet with enlarged component examples, and source components/theme/adaptive app structure. The editable Figma canvas was not used. Google informs usability; G-APP keeps its black/charcoal/white/cyan identity and supplied navigation icons. Seven missing movement pictograms plus a neutral fallback were created as matching SVGs and visually reviewed together at mobile size.
 
-## Production backend verification
+The permanent design files, component guidelines, JSON tokens and AGENTS instructions are tracked in this repo and linked from C:\G APP. Reference downloads stay ignored. Generated CSS is checked against the one canonical JSON source.
 
-The earlier automatic-review credit failure was resolved before retrying. A private app-data/schema export was saved under ignored `backups/`; it contains no Auth tokens or passwords. The established connector installed `gtrack_v2_training` at hosted version `20261116173257` and `automatic_routine_workouts` at `20261116174423`. API version is 3. All pre-existing workout contents/revisions/timestamps, receipt contents, Auth users and identities matched their pre-upgrade fingerprints. No original migration was rerun.
+## Limits and remaining acceptance
 
-Hosted PostgreSQL smoke tests exercised routine/profile/draft round trips, pending Borg 20, multiple drafts, same-date workouts, idempotent receipts, revision conflicts, cross-owner denial and restricted direct writes. The entire test transaction was rolled back; no synthetic records remain. All four public app tables have owner RLS. Public RPC wrappers are invokers, authenticated execution is allowed and anonymous execution is revoked. Real REST requests with only the publishable key received 401 for protected tables/RPCs. Auth settings confirm email login enabled and signup disabled.
+The browser checks emulate viewport reduction and orientation. They do not prove physical iPhone keyboard, lock-screen, vibration or installation behavior. SQL role-claim tests and fault-injected HTTP/sync tests are not a real owner-password/PostgREST/two-device acceptance trace. The live browser is signed out; that final trace requires the owner to sign in privately, after publication. No credentials were requested in chat, no privileged frontend key was added, and no fabricated Auth session is used.
 
-The security advisor's prior exposed-definer warning is resolved. The existing optional [leaked-password-protection warning](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) remains; no unrelated Auth settings were changed. [Release procedure](docs/UPGRADING.md).
-
-## Remaining acceptance
-
-Private owner sign-in and two-device UI synchronization have not been exercised with owner credentials. Hosted role/RPC tests above do not claim to test password authentication or refresh through PostgREST.
-
-Physical iPhone Safari/installed-PWA acceptance remains for actual safe areas, virtual keyboard, lock-screen interruption and platform behavior. Timestamp recovery is tested; callback delivery while suspended is not guaranteed. Regular JSON backups cover browser storage eviction.
+Supabase security review shows only the existing optional leaked-password-protection warning; it was not changed by this migration. [Supabase guidance](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
