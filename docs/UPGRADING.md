@@ -1,4 +1,4 @@
-# Releasing the correction workflow
+# Releasing the program and active-workout upgrade
 
 The existing main-only GitHub Actions workflow publishes [G-Track](https://ubrubr.github.io/g-track/). Retain this repository, account, Pages source and Supabase project. Do not initialize a new site or reset storage.
 
@@ -12,6 +12,14 @@ Source and hosted migration timestamps differ because the connector records appl
 
 Before application, a private app-data/receipt backup and fingerprints were captured under ignored backups/. After application, workouts, training documents, receipts and Auth metadata fingerprints matched; all stored app rows validate and API4 responds. See [verification](../VERIFICATION.md).
 
+## Ordered-program migration
+
+Apply only `20261218191440_ordered_workout_programs.sql` after the reviewed private backup. It adds API5, separate owner-read program_documents/program_receipts tables and authenticated owner-checked RPCs. Existing training_documents kinds remain unchanged so API4 clients can still read their data. Updated clients wait on writes against API4; after migration, older API4 clients wait until refreshed. No cache reset is required.
+
+A program execution stores the ordered routine snapshots and a fixed UUID for each workout. Workout/session programContext must match the owned execution, step, position, total and routine. Saved context cannot be erased by older clients. Executions allow deletion but cannot be reordered or renamed after starting. Deleted finished history still advances the program, preventing accidental recreation. Dependencies upload routine → program → execution → workout/session → finished closure. Program conflicts block dependent work while preserving the queue.
+
+Test the complete migration chain with old rows, receipts and Auth metadata before applying. Compare fingerprints and validate old rows after applying; leave shared-project applications unchanged. Hosted preservation results belong in VERIFICATION.md after verification, not inferred from local tests.
+
 ## Checks and deployment
 
 1. Read AGENTS and the four design sources. Generate tokens if needed with `node scripts/tokens.mjs`.
@@ -23,8 +31,8 @@ Before application, a private app-data/receipt backup and fingerprints were capt
 
 ## Recovery and compatibility
 
-IndexedDB remains `form-fitness-v1`, structure version3. Document version4 does not rebuild stores. Resuming old drafts freezes exercise clocks and retains previously recorded timing. JSON1–4 imports and CSV preserve missing values, old timing, snapshots and identity; no Auth tokens are exported. Deliberate device/account import stays in Profile.
+IndexedDB remains `form-fitness-v1`, structure version4. This additive upgrade creates programs/programRuns stores without rebuilding or clearing existing stores. Workouts and routines retain document version4. Resuming old drafts freezes exercise clocks and retains previously recorded timing. JSON1–5 imports and CSV preserve missing values, old timing, snapshots and identity; no Auth tokens are exported. Deliberate device/account import stays in Profile.
 
 Failed uploads retain operations. Their concise error remains in Profile. Expired authentication opens reauthentication without changing the owner namespace or dropping work. Conflict choices remain explicit. Receipt UUIDs and tombstones must be kept while offline devices can return.
 
-After v4 writes, fix forward with the compatible schema/client. Do not drop validators/tables/stores, clear pending queues or restore a stale database snapshot over later records.
+After API5 writes, fix forward with the compatible schema/client. Do not drop validators/tables/stores, clear pending queues or restore a stale database snapshot over later records.

@@ -4,12 +4,14 @@ import { AuthError } from './cloud.js';
 // queued operation/timestamp, so FIFO order alone cannot satisfy this dependency.
 export function orderOperations(operations) {
   const workouts = new Map(operations.filter(op => !op.entity).map(op => [op.workoutId, op]));
+  const documents=new Map(operations.filter(op=>op.entity).map(op=>[`${op.entity}:${op.workoutId}`,op]));
   const seen = new Set(), ordered = [];
   function visit(op) {
     if (seen.has(op.key)) return;
     seen.add(op.key);
     const dependency = op.record?.finishedWorkoutId && workouts.get(op.record.finishedWorkoutId);
     if (dependency) visit(dependency);
+    const record=op.record,required=record?.entity==='program-run'?[documents.get(`program:${record.programId}`)]:record?.entity==='program'?record.steps.map(step=>documents.get(`template:${step.routineId}`)):record?.programContext?[documents.get(`program-run:${record.programContext.runId}`)]:[];for(const prerequisite of required)if(prerequisite)visit(prerequisite);
     ordered.push(op);
   }
   operations.forEach(visit);
@@ -39,7 +41,7 @@ export class Synchronizer {
     try {
       for(const op of operations) {
         if(op.conflict){blocked.add(op.workoutId);continue;}
-        if(op.record?.finishedWorkoutId&&blocked.has(op.record.finishedWorkoutId))continue;
+        if(op.record?.finishedWorkoutId&&blocked.has(op.record.finishedWorkoutId)||op.record?.programContext&&blocked.has(op.record.programContext.runId)||op.entity==='program-run'&&blocked.has(op.record.programId)||op.entity==='program'&&op.record.steps.some(step=>blocked.has(step.routineId))){blocked.add(op.workoutId);continue;}
         try {
           const result=await this.cloud.push(op);
           if(result.status==='conflict'){await this.repository.markConflict(op,result.record);blocked.add(op.workoutId);}
