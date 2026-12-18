@@ -1,6 +1,8 @@
-# Final design screen gallery
+# Design screen gallery
 
-Primary working-app screenshots use 390 × 844; the offline evidence is a desktop capture. All use synthetic signed-out localhost data. The supplied PDF/icons guide the black background, filled grey panels, cyan controls and one-exercise layout. No phone frame/status bar is drawn. Native layout checks also cover 320, 375, 430 and 1280 px.
+The table below is the archived November gallery. The December upgrade and verification are documented in [VERIFICATION.md](../VERIFICATION.md); use the isolated preview below for current screens, including program-active, dense-history and bodyweight-history. Current before/after review captures stay in ignored test-results/dec18.
+
+Archived working-app screenshots use 390 × 844; the offline evidence is a desktop capture. All use synthetic signed-out localhost data. The supplied PDF/icons guide the black background, filled grey panels, cyan controls and one-exercise layout. No phone frame/status bar is drawn. Native layout checks also cover 320, 375, 430 and 1280 px.
 
 | Screen | Screenshot |
 |---|---|

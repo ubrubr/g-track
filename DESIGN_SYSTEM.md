@@ -4,7 +4,7 @@ This is the canonical design reference for G-Track in this repository. The files
 
 ## Identity and foundations
 
-Keep the black background, filled charcoal surfaces, white text, cyan primary actions, system/iPhone typeface and compact workout table. Retain the supplied navigation/rest icons. No fake phone frame, status bar, gradients, decorative separators, warnings, success popups, confirmation screens or extra dashboard statistics.
+Keep the black background, filled charcoal surfaces, white text, cyan primary actions, system/iPhone typeface and compact workout table. Retain the supplied navigation/rest icons. No fake phone frame, status bar, gradients, decorative separators, warnings, success popups, unnecessary confirmation screens or extra dashboard statistics.
 
 `DESIGN_TOKENS.json` is the single source for semantic design values. `node scripts/tokens.mjs` generates `design-tokens.css`; do not edit the generated file. Source checks detect drift. Application styles consume the generated CSS properties. The spacing scale is 4, 8, 12, 16, 24 and 32 px at the default root size; content widths and control geometry use rem so browser text settings still work.
 
@@ -28,13 +28,15 @@ Page title → named reusable plans → `Start workout`; tapping a plan opens re
 
 ### Active Workout
 
-Global Back, routine dropdown and explicit Finish form the header. One exercise card shows Previous exercise, its movement pictogram, clickable replacement name, working load and Next exercise. Previous/Next disable at the bounds; Next never finishes. The set table highlights the current unfinished set, retains numeric alignment and uses a checked glyph for completed sets. Exactly three lower panels remain: rest, planned progression and current progression. No exercise clock runs. Existing historical timing remains in stored records.
+Global Back, routine dropdown and explicit Finish form the header. One exercise card shows Previous exercise, its movement pictogram, clickable replacement name, working load and Next exercise. Previous/Next disable at the bounds; Next never finishes. The set table highlights the current unfinished set, retains numeric alignment and uses a checked glyph for completed sets. Below Working weight, show the previous comparable finished date and completed set loads/repetitions, or “No previous workout”. Each set has an accessible Delete action; deleting completed work opens a compact, deliberate confirmation. Add exercise uses the same searchable picker and affects this workout only. Program-linked workouts show their persisted workout position (for example 1 of 6) under the routine name. Independent workouts have no invented program denominator.
+
+Exactly three lower panels remain: rest, planned progression and current progression. No exercise clock runs. Existing historical timing remains in stored records.
 
 Weight and repetitions editors put their fields first and keep Save reachable when the keyboard reduces the viewport. The exercise name opens replacement, not routine editing or exercise-page navigation. Completed original results remain under their original identity when replacement changes the unfinished portion. Button and horizontal swipe navigation share one transition and preserve rest.
 
 ### History
 
-Page title → at least 24 px content separation → exercise selector → metric controls → results. Remove the cyan horizontal separator. Keep the chart line only inside the chart; it represents data, not a header decoration. Selected points open exact records. Progression detail explains matched-set comparison, unmatched sets and the final full-volume comparison. Historical corrections cannot start rest or RPE. Recorded legacy duration is read-only historical information, not a current tracking control.
+Page title → at least 24 px content separation → exercise selector → metric controls → results. Remove the cyan horizontal separator. Keep the chart line only inside the chart; it represents data, not a header decoration. Every point shows completed and planned values directly. Dense histories scroll horizontally with separated value/date columns; selected values still open exact records. Bodyweight-only charts use repetitions. Progression detail explains matched-set comparison, unmatched sets and the final full-volume comparison. Historical corrections cannot start rest or RPE. Recorded legacy duration is read-only historical information, not a current tracking control.
 
 ### Profile
 
@@ -56,3 +58,5 @@ With a text/number field focused, use visualViewport resize/scroll and layout-vi
 - [Now in Android implementation](https://github.com/android/nowinandroid): NiaApp, Button, IconButton, TopAppBar, Navigation, Theme and Type demonstrate a shared theme, reusable component wrappers and adaptive safe-area handling. No Kotlin/Compose migration or Google visual branding is introduced here.
 
 Reviewed on 6 December 2026. Reference downloads/renders are study artifacts under ignored `tmp/design-study`, not production assets.
+
+Section 13 reviewed on 18 December 2026: explicit ordered programs, completed-set confirmation, active additions/previous summaries and always-visible chart values extend the approved layout. Material states and Android accessibility were rechecked; the previously reviewed Now in Android material remains the component/adaptive-layout reference.

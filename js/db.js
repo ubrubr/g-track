@@ -2,7 +2,7 @@ import { clone, uuid, validateWorkout, validateDraft, contentKey, DEFAULT_SETTIN
 
 const request = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
 export async function openDatabase(name = 'form-fitness-v1') {
-  const req = indexedDB.open(name, 3);
+  const req = indexedDB.open(name, 4);
   req.onupgradeneeded = event => {
     const db = req.result;
     if(event.oldVersion < 1) {
@@ -25,6 +25,7 @@ export async function openDatabase(name = 'form-fitness-v1') {
       const profiles=db.createObjectStore('profiles',{keyPath:'key'});profiles.createIndex('owner','owner');
       const cursor=req.transaction.objectStore('sessions').openCursor();cursor.onsuccess=()=>{const entry=cursor.result;if(entry){const v=entry.value;drafts.put({...v,key:`${v.owner}:session:${v.id}`});entry.continue();}};
     }
+    if(event.oldVersion < 4){for(const name of ['programs','programRuns']){const store=db.createObjectStore(name,{keyPath:'key'});store.createIndex('owner','owner');}}
   };
   const db = await request(req);
   db.onversionchange = () => db.close();

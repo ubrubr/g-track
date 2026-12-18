@@ -1,5 +1,5 @@
 import { validateWorkoutV2, validateTrainingExercise, completedSets, workoutDetails } from './model.js';
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export const LIMITS = Object.freeze({ sets: { min: 1, max: 10, step: 1 }, reps: { min: 1, max: 100, step: 1 }, weight: { min: 0, max: 300, step: 0.5 } });
 export const EXERCISES = Object.freeze([
   { id: 'squats', name: 'Squats' },

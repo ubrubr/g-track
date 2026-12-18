@@ -1,3 +1,4 @@
+import {validateProgramDocument} from './programs.js';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../config.js';
 import { getMeta, setMeta } from './db.js';
 import { validateWorkout } from './domain.js';
@@ -101,6 +102,7 @@ export class Auth extends EventTarget {
 }
 export function fromServer(row) {
   const meta={id:row.id,deleted:row.deleted,revision:row.revision,updatedAt:row.updated_at,lastOperationId:row.last_operation_id};
+  if(['program','program-run'].includes(row.kind))return validateProgramDocument({...row.data,...meta,entity:row.kind});
   if(row.kind)return (row.kind==='profile'?validateProfile:row.kind==='template'?validateTemplate:validateSession)({...row.data,...meta,entity:row.kind});
   return validateWorkout({ ...(row.details||{}), ...meta, date:row.workout_date,exercises:row.exercises });
 }
@@ -129,14 +131,14 @@ export class Cloud {
   }
   async ensureSchema(){
     if(!this.upgradeNeeded&&this.schemaCheckedAt>Date.now()-60000)return;
-    try{const version=await this.request('rpc/gtrack_api_version',{method:'POST',body:'{}'});this.schemaVersion=version;if(version!==4)throw new SchemaUpgradeRequired();this.upgradeNeeded=false;this.schemaCheckedAt=Date.now();}
+    try{const version=await this.request('rpc/gtrack_api_version',{method:'POST',body:'{}'});this.schemaVersion=version;if(version!==5)throw new SchemaUpgradeRequired();this.upgradeNeeded=false;this.schemaCheckedAt=Date.now();}
     catch(error){if(error instanceof SchemaUpgradeRequired||error.status===404||error.code==='PGRST202'){this.upgradeNeeded=true;throw new SchemaUpgradeRequired();}throw error;}
   }
   async push(op) {
     // Never send new workflow data to an older schema that cannot preserve it.
     await this.ensureSchema();
     const record=structuredClone(op.record);for(const key of ['key','owner','revision','updatedAt','lastOperationId','localVersion','sync'])delete record[key];
-    const route=op.entity?'rpc/apply_training_document':'rpc/apply_workout';
+    const route=['program','program-run'].includes(op.entity)?'rpc/apply_program_document':op.entity?'rpc/apply_training_document':'rpc/apply_workout';
     const body=op.entity?{p_operation_id:op.id,p_base_revision:op.baseRevision,p_document:{id:record.id,kind:op.entity,data:record,deleted:record.deleted}}:{p_operation_id:op.id,p_base_revision:op.baseRevision,p_workout:{id:record.id,date:record.date,exercises:record.exercises,deleted:record.deleted,details:workoutDetails(record)}};
     const data = await this.request(route, { method: 'POST', body: JSON.stringify(body) });
     if (!data || !['ok', 'conflict'].includes(data.status)) throw new Error('Unexpected synchronization response.');
@@ -152,6 +154,7 @@ export class Cloud {
       if (rows.length < 500) break;
     }
     if(this.schemaVersion>=2)for(let offset=0;;offset+=500){const rows=await this.request(`training_documents?select=id,kind,data,deleted,revision,updated_at,last_operation_id&order=id.asc&limit=500&offset=${offset}`);if(!Array.isArray(rows))throw new Error('Unexpected training documents response.');records.push(...rows.map(fromServer));if(rows.length<500)break;}
+    if(this.schemaVersion>=5)for(let offset=0;;offset+=500){const rows=await this.request(`program_documents?select=id,kind,data,deleted,revision,updated_at,last_operation_id&order=id.asc&limit=500&offset=${offset}`);if(!Array.isArray(rows))throw new Error('Unexpected programs response.');records.push(...rows.map(fromServer));if(rows.length<500)break;}
     return records;
   }
 }
